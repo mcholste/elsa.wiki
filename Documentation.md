@@ -11,6 +11,7 @@ Enterprise Log Search and Archive is a solution to achieve the following:
 * Exist as a completely free and open-source project
 
 ELSA accomplishes these goals by harnessing the highly-specialized strengths of other open-source projects: Perl provides the glue to asynchronously tie the log receiver (Syslog-NG) together with storage (MySQL) and indexing (Sphinx Search) and serves this over a web interface provided either by Apache or any other web server, including a standalone pure-Perl server for a lighter footprint.
+
 <a name="TableofContents"/>
 ### Table of Contents
 * [Introduction](#introduction)
@@ -317,6 +318,7 @@ If your ELSA node isn't receiving many logs (less than a few hundred per minute)
 
 * Increase num_indexes to something larger like 400
 * Increase allowed_temp_percent to 80
+
 This should give you .8 x 400 x 60 seconds of time before temp indexes get rolled into a perm index, and should give you more perm indexes before they get rolled. With 400 perm indexes, that should be more than 88 days of possible index time. If that's still not enough, move index_interval up from 60 seconds to something larger (this will extend the "lifetime" of a temp index).
 
 If you set num_indexes to be larger than 200, you should increase the open files limit for searchd (Sphinx). You can do this on Linux by editing /etc/security/limits.conf and adding:
@@ -371,6 +373,7 @@ Log access is permitted by allowing certain groups either universal access (admi
 
 <a name="Queries"/>
 ### Queries
+
 <a name="Syntax"/>
 ### Syntax
 Query syntax is loosely based on Google search syntax. Terms are searched as whole keywords (no wildcards). Searches may contain boolean operations specifying that a term is required using the plus sign, negating using the minus sign, or no sign indicating that it is an “OR.” Parenthesis may be used to group terms. Numeric fields, including hosts, may have greater than or less than (and equal to) operators combined with the boolean operators.
@@ -444,18 +447,24 @@ Queries have a number of modifiers in the form of directives which instruct ELSA
 Queries can be very simple, like looking for any mention of an IP address:
 
     10.0.20.1
+
+
 Or a website
 
     site:www.google.com
+
 Here is an example query for finding Symantec Anti-Virus alerts on Windows logs on ten hosts that does not contain the keyword “TrackingCookie”
 
     eventid:51 host>10.0.0.10 host<10.0.0.20 -TrackingCookie
+
 One could also look for account lockouts that do not come from certain hosts:
 
     class:windows locked -host>10.0.0.10 -host<10.0.0.20
+
 To see what hosts have had lockout events, one could run:
 
     class:windows ”locked out”
+
 and choose the ANY.host field from the “Report On” menu. Here's an example showing hits from website example.com or website bad.com:
 
     site:example.com OR site.bad.com
@@ -547,8 +556,10 @@ ELSA ships with a command-line interface, elsa/web/cli.pl, which can be run when
 
 <a name="PerformanceTuning"/>
 ### Performance Tuning
+
 <a name="Node"/>
 ### Node
+
 <a name="Hardware"/>
 ### Hardware
 For very high logging levels, there are many factors which can affect overall throughput and search response times. Hardware is a major factor, and disk speed is the biggest consideration. ELSA should only ever use a maximum of three CPU's at a time (during index consolidation) and usually uses only one. However, Sphinx is a threaded application, and will happily scale to as many CPU's are on the box for running queries in parallel. For this reason, four CPU's is recommended for production systems with a high load. RAM is also a factor, but less so. 2-4 GB should be enough. Searchd, the Sphinx daemon, will consume most of the RAM with its temporary indexes.
