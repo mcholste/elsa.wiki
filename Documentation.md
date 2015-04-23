@@ -155,7 +155,8 @@ Installation is done by running the install.sh file obtained either by downloadi
 Currently, Linux and FreeBSD 8.x are supported, with Linux distros based on Debian (including Ubuntu), RedHat (including CentOS), and SuSE tested. install.sh should run and succeed on these distributions, assuming that the defaults are chosen and that no existing configurations will conflict.
 
 <a name="Updates"/>
-# Updates
+### Updates
+
 Updating an installation is done via the install.sh file (assuming your ELSA directory is /usr/local/elsa): sh /usr/local/elsa/contrib/install.sh node update && sh /usr/local/elsa/contrib/install.sh web update. This will check the web for any updates and apply them locally, taking into account local customizations in /etc/elsa_vars.sh.
 
 <a name="Plugins"/>
@@ -182,7 +183,7 @@ Archive tables typically compress at a 10:1 ratio, and therefore use only about 
 If desired, MySQL database files can be stored in a specified directory by adding the "mysql_dir" directive to elsa_node.conf and pointing it to a folder created which has proper permissions and SELinux/apparmor security settings.
 
 <a name="Hostingallfileslocally"/>
-# Hosting all files locally
+### Hosting all files locally
 If your ELSA web server will not have Internet access, you will need to host the Javascript for the web pages locally. To do this, after installing:
 
     cd /usr/local/elsa/web/inc
@@ -192,7 +193,7 @@ If your ELSA web server will not have Internet access, you will need to host the
 Edit the elsa_web.conf file and set yui/local to be "inc" and comment out "version" and "modifier."
 
 <a name="CaveatsforLocalFileHosting"/>
-# Caveats for Local File Hosting
+### Caveats for Local File Hosting
 If Internet access is not available, some plugins will not function correctly. In particular the whois plugin uses an external web service to do lookups, and these will not be possible without Internet connectivity. In addition, dashboards will not work if the client's browser does not have connectivity to Google to pull down their graphing library.
 
 <a name="WebServer"/>
@@ -210,7 +211,7 @@ The web server is required for both log collectors and log searchers (node and w
 Most settings in the elsa_web.conf and elsa_node.conf files should be fine with the defaults, but there are a few important settings which need to be changed depending on the environment.
 
 <a name="elsawebconf"/>
-# elsa_web.conf:
+### elsa_web.conf:
 * Nodes: Contains the connection information to the log node databases which hold the actual data.
 * Auth_method: Controls how authentication and authorization occurs. For LDAP, the ldap settings must also be filled out.
 * Link_key: should be changed to something other than the default. It is used to salt the auth hashes for permalinks.
