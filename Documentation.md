@@ -155,7 +155,7 @@ Installation is done by running the install.sh file obtained either by downloadi
 Currently, Linux and FreeBSD 8.x are supported, with Linux distros based on Debian (including Ubuntu), RedHat (including CentOS), and SuSE tested. install.sh should run and succeed on these distributions, assuming that the defaults are chosen and that no existing configurations will conflict.
 
 <a name="Updates"/>
-## Updates
+# Updates
 Updating an installation is done via the install.sh file (assuming your ELSA directory is /usr/local/elsa): sh /usr/local/elsa/contrib/install.sh node update && sh /usr/local/elsa/contrib/install.sh web update. This will check the web for any updates and apply them locally, taking into account local customizations in /etc/elsa_vars.sh.
 
 <a name="Plugins"/>
@@ -184,3 +184,79 @@ If desired, MySQL database files can be stored in a specified directory by addin
 <a name="Hostingallfileslocally"/>
 # Hosting all files locally
 If your ELSA web server will not have Internet access, you will need to host the Javascript for the web pages locally. To do this, after installing:
+
+    cd /usr/local/elsa/web/inc
+    wget "http://yuilibrary.com/downloads/yui2/yui_2.9.0.zip"
+    unzip yui_2.9.0.zip
+
+Edit the elsa_web.conf file and set yui/local to be "inc" and comment out "version" and "modifier."
+
+<a name="CaveatsforLocalFileHosting"/>
+# Caveats for Local File Hosting
+If Internet access is not available, some plugins will not function correctly. In particular the whois plugin uses an external web service to do lookups, and these will not be possible without Internet connectivity. In addition, dashboards will not work if the client's browser does not have connectivity to Google to pull down their graphing library.
+
+<a name="WebServer"/>
+### Web Server
+The web frontend is typically served with Apache, but the Plack Perl module allows for any web server to be used, including a standalone server called Starman which can be downloaded from CPAN. Any implementation will still have all authentication features available because they are implemented in the underlying Perl.
+
+The server is backended on the ELSA web database, (elsa_web by default), which stores user information including permissions, query log, stored results, and query schedules for alerting.
+
+Admins are designated by configuration variables in the elsa_web.conf file, either by system group when using local auth, or by LDAP/AD group when using LDAP auth. To designate a group as an admin, add the group to the array in the configuration. Under the “none” auth mode, all users are admins because they are all logged in under a single pseudo-username.
+
+The web server is required for both log collectors and log searchers (node and web) because searches query nodes (peers) using a web services API.
+
+<a name="Configuration"/>
+### Configuration
+Most settings in the elsa_web.conf and elsa_node.conf files should be fine with the defaults, but there are a few important settings which need to be changed depending on the environment.
+
+<a name="elsawebconf"/>
+# elsa_web.conf:
+* Nodes: Contains the connection information to the log node databases which hold the actual data.
+* Auth_method: Controls how authentication and authorization occurs. For LDAP, the ldap settings must also be filled out.
+* Link_key: should be changed to something other than the default. It is used to salt the auth hashes for permalinks.
+* Email: For alerts and archive query notifications, you need to setup the email server to use. If you wish to get the actual results from an alert, in addition to a link to the results, add the following config to the email section:
+
+		 "email": {
+				"include_data": 1
+			}
+
+* Meta_db: Should point to the database which stores the web management information. This can reside on a node, but probably shouldn't. The performance won't be much of a factor, so running this locally on the web server should be fine.
+* Excluded_classes: If you want to remove some classes from the menus and searches altogether, configure the config entry for excluded_classes like this:
+
+		"excluded_classes": {
+			"BRO_SSL": 1
+		},
+APIKeys: The "apikeys" hash holds all known username/apikey combinations, such as:
+
+		"apikeys": { "elsa": "abc" }
+
+		
+Peers: Configuration for how this ELSA node will talk to other ELSA nodes. Note that a configuration for itself (127.0.0.1) is required for any query to complete. An example configuration is:
+
+		"peers": {
+			"127.0.0.1": {
+				"url": "http://127.0.0.1/",
+				"user": "elsa",
+				"apikey": "abc"
+			}
+		}
+    
+* Default OR: By default, all search terms are required to be found in the event to constitute a match (AND). If you wish, you can set the config value "default_or" to a true value to change the default behavior to making the search match if any of the given values are true:
+
+		"default_or": 1
+		
+		
+<a name="elsanodeconf"/>
+### elsa_node.conf:
+* Database: Edit the connection settings for the local database, if non-default.
+* Log_size_limit: Total size in bytes allowed for all logs and indexes.
+* Sphinx/perm_index_size: This setting must be tweaked so that perm_index_size number of logs come into the system before (num_indexes * sphinx/index_interval) seconds pass.
+* Archive/percentage: Percentage of log_size_limit reserved for archive.
+* Archive/days: Max number of days to retain logs for in the archive
+* Sphinx/days: Max number of days to retain logs for in the indexes
+* forwarding/forward_only: This node will only forward logs and not index them.
+* forwarding/destinations: An array of hashes of forwarders, as detailed in the Forwarding section.
+
+<a name="ForwardingLogs"/>
+### Forwarding Logs
+ELSA can be setup to forward (replicate) logs to an unlimited number of destinations in several ways:
