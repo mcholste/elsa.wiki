@@ -171,6 +171,7 @@ These plugins tell the web server what to do when a user clicks the "Info" link 
 
 New plugins can be added easily by subclassing the "Info" Perl class and editing the elsa_web.conf file to include them. Contributions are welcome!
 
+<a name="FileLocations"/>
 ### File Locations
 The main ELSA configuration files are /etc/elsa_node.conf and /etc/elsa_web.conf. All configuration is controlled through these files, except for query permissions which are stored in the database and administrated through the web interface. Nodes read in the elsa_node.conf file every batch load, so changes may be made to it without having to restart Syslog-NG.
 
@@ -180,5 +181,6 @@ Archive tables typically compress at a 10:1 ratio, and therefore use only about 
 
 If desired, MySQL database files can be stored in a specified directory by adding the "mysql_dir" directive to elsa_node.conf and pointing it to a folder created which has proper permissions and SELinux/apparmor security settings.
 
+<a name="Hostingallfileslocally"/>
 # Hosting all files locally
 If your ELSA web server will not have Internet access, you will need to host the Javascript for the web pages locally. To do this, after installing:
