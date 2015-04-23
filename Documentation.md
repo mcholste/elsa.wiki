@@ -261,3 +261,9 @@ Peers: Configuration for how this ELSA node will talk to other ELSA nodes. Note 
 <a name="ForwardingLogs"/>
 ### Forwarding Logs
 ELSA can be setup to forward (replicate) logs to an unlimited number of destinations in several ways:
+
+| Method    | Config Directive |
+|-----------|------------------|
+| File Copy | cp               |
+| SSH       | scp              |
+| HTTP/S    | url              |
