@@ -89,21 +89,21 @@ ELSA accomplishes these goals by harnessing the highly-specialized strengths of 
   * [Viewing Dashboards](#ViewingDashboards)
 * [Performance Considerations](#PerformanceConsiderations)
 * [Troubleshooting](#Troubleshooting)
-	* [Log Files](#LogFiles)
-		* [/data/elsa/log/node.log](#dataelsalognodelog)
-		* [/var/log/apache2/error.log](#varlogapache2errorlog)
-		* [/data/elsa/log/web.log](#dataelsalogweblog)
-		* [/data/elsa/log/syslog-ng.log](#dataelsalogsyslognglog)
-		* [/data/elsa/log/query.log](#dataelsalogquerylog)
-		* [/data/elsa/log/searchd.log](#dataelsalogsearchdlog)
-	* [Common Troubleshooting Symptoms](#CommonTroubleshootingSymptoms)
+  * [Log Files](#LogFiles)
+    * [/data/elsa/log/node.log](#dataelsalognodelog)
+    * [/var/log/apache2/error.log](#varlogapache2errorlog)
+    * [/data/elsa/log/web.log](#dataelsalogweblog)
+    * [/data/elsa/log/syslog-ng.log](#dataelsalogsyslognglog)
+    * [/data/elsa/log/query.log](#dataelsalogquerylog)
+    * [/data/elsa/log/searchd.log](#dataelsalogsearchdlog)
+  * [Common Troubleshooting Symptoms](#CommonTroubleshootingSymptoms)
 * [Datasources](#Datasources)
 * [Livetail](#Livetail)
-	* [Starting a Livetail](#StartingaLivetail)
-	* [Ending a Livetail](#EndingaLivetail)
+  * [Starting a Livetail](#StartingaLivetail)
+  * [Ending a Livetail](#EndingaLivetail)
 * [Saved Searches (Macros)](#SavedSearchesMacros)
-	* [Macros](#Macros)
-	* [Built-in Macros](#BuiltinMacros)
+  * [Macros](#Macros)
+  * [Built-in Macros](#BuiltinMacros)
 * [Importing Logs](#ImportingLogs)
 * [Host Checks](#HostChecks)
 * [Pcap/Stream/Block Integration](#PcapStreamBlockIntegration)
@@ -217,36 +217,36 @@ Most settings in the elsa_web.conf and elsa_node.conf files should be fine with 
 * Link_key: should be changed to something other than the default. It is used to salt the auth hashes for permalinks.
 * Email: For alerts and archive query notifications, you need to setup the email server to use. If you wish to get the actual results from an alert, in addition to a link to the results, add the following config to the email section:
 
-		 "email": {
-				"include_data": 1
-			}
+     "email": {
+        "include_data": 1
+      }
 
 * Meta_db: Should point to the database which stores the web management information. This can reside on a node, but probably shouldn't. The performance won't be much of a factor, so running this locally on the web server should be fine.
 * Excluded_classes: If you want to remove some classes from the menus and searches altogether, configure the config entry for excluded_classes like this:
 
-		"excluded_classes": {
-			"BRO_SSL": 1
-		},
+    "excluded_classes": {
+      "BRO_SSL": 1
+    },
 APIKeys: The "apikeys" hash holds all known username/apikey combinations, such as:
 
-		"apikeys": { "elsa": "abc" }
+    "apikeys": { "elsa": "abc" }
 
-		
+    
 Peers: Configuration for how this ELSA node will talk to other ELSA nodes. Note that a configuration for itself (127.0.0.1) is required for any query to complete. An example configuration is:
 
-		"peers": {
-			"127.0.0.1": {
-				"url": "http://127.0.0.1/",
-				"user": "elsa",
-				"apikey": "abc"
-			}
-		}
+    "peers": {
+      "127.0.0.1": {
+        "url": "http://127.0.0.1/",
+        "user": "elsa",
+        "apikey": "abc"
+      }
+    }
     
 * Default OR: By default, all search terms are required to be found in the event to constitute a match (AND). If you wish, you can set the config value "default_or" to a true value to change the default behavior to making the search match if any of the given values are true:
 
-		"default_or": 1
-		
-		
+    "default_or": 1
+    
+    
 <a name="elsanodeconf"/>
 ### elsa_node.conf:
 * Database: Edit the connection settings for the local database, if non-default.
@@ -300,13 +300,13 @@ Configuration items:
 
 An example forwarding configuration may look like this:
 
-		"forwarding": {
-			"forward_only": "1",
-			"destinations": [
-				{ "method": "url", "url": "http://example.com/API/upload" },
-				{ "method": "url", "url": "https://secure.example.com/API/upload", "ca_file": "/etc/mycafile.pem" }
-			]
-		}
+    "forwarding": {
+      "forward_only": "1",
+      "destinations": [
+        { "method": "url", "url": "http://example.com/API/upload" },
+        { "method": "url", "url": "https://secure.example.com/API/upload", "ca_file": "/etc/mycafile.pem" }
+      ]
+    }
 
 ### Low volume configuration tuning
 If your ELSA node isn't receiving many logs (less than a few hundred per minute), you may need to tune your setup so that permanent indexes aren't underutilized. There are at most num_indexes number of permanent indexes, and if there isn't a free one available, the oldest one will be overwritten. If this happens before the log_size_limit has been reached, then it means that you rolled logs before you wanted to. This means you need to tweak some settings in elsa_node.conf:
@@ -317,17 +317,17 @@ This should give you .8 x 400 x 60 seconds of time before temp indexes get rolle
 
 If you set num_indexes to be larger than 200, you should increase the open files limit for searchd (Sphinx). You can do this on Linux by editing /etc/security/limits.conf and adding:
 
-		root soft nofile 100000
-		root hard nofile 200000
+    root soft nofile 100000
+    root hard nofile 200000
 
 Then logout, login, and restart searchd.
 
 ### Changing num_indexes
 If you change the num_indexes setting in /etc/elsa_node.conf, you will need to regenerate the /usr/local/etc/sphinx.conf file. To do so, either delete or move the existing sphinx.conf file and then run:
 
-		echo "" | perl /usr/local/elsa/node/elsa.pl -on
-		pkill searchd
-		/usr/local/sphinx/bin/searchd --config /usr/local/etc/sphinx.conf
+    echo "" | perl /usr/local/elsa/node/elsa.pl -on
+    pkill searchd
+    /usr/local/sphinx/bin/searchd --config /usr/local/etc/sphinx.conf
 
 This will regenerate the config file using the new num_indexes value. There is one last step that needs to be taken, and that is to instantiate the actual Sphinx files by running indexer on these previously non-existent files. This step depends on what the new value of num_indexes is. In this example, we have changed num_indexes from 200 to 400, so we need to instantiate indexes 201 through 400. We do this thusly:
 
@@ -467,7 +467,7 @@ Queries for logs in the archive tables take much longer than indexed queries. Fo
 
 Archive Query → Parse → Authorize → Log → Batch message to user
 
-(then in background)	→ MySQL → Store in web MySQL → Email
+(then in background)  → MySQL → Store in web MySQL → Email
 ### Web Services API
 Web services currently expose three URL's for use in external apps or between nodes:
 
@@ -559,52 +559,52 @@ Example log program: test_prog message: source_ip 1.1.1.1 sent 50 bytes to desti
    INSERT INTO classes (id, class) VALUES (10000, "NEWCLASS");
 Our fields will be conn_bytes, srcip, and dstip, which already exist in the "fields" table as well as "myuser" which we will create here for demonstration purposes:
 
-		INSERT INTO fields (field, field_type, pattern_type) VALUES ("myuser",
-		"string", "QSTRING");
-		
-		INSERT INTO fields_classes_map (class_id, field_id, field_order)
-		VALUES ((SELECT id FROM classes WHERE class="NEWCLASS"), (SELECT
-		id FROM fields WHERE field="srcip"), 5);
-		INSERT INTO fields_classes_map (class_id, field_id, field_order)
-		VALUES ((SELECT id FROM classes WHERE class="NEWCLASS"), (SELECT
-		id FROM fields WHERE field="conn_bytes"), 6);
-		INSERT INTO fields_classes_map (class_id, field_id, field_order)
-		VALUES ((SELECT id FROM classes WHERE class="NEWCLASS"), (SELECT
-		id FROM fields WHERE field="dstip"), 7);
+    INSERT INTO fields (field, field_type, pattern_type) VALUES ("myuser",
+    "string", "QSTRING");
+    
+    INSERT INTO fields_classes_map (class_id, field_id, field_order)
+    VALUES ((SELECT id FROM classes WHERE class="NEWCLASS"), (SELECT
+    id FROM fields WHERE field="srcip"), 5);
+    INSERT INTO fields_classes_map (class_id, field_id, field_order)
+    VALUES ((SELECT id FROM classes WHERE class="NEWCLASS"), (SELECT
+    id FROM fields WHERE field="conn_bytes"), 6);
+    INSERT INTO fields_classes_map (class_id, field_id, field_order)
+    VALUES ((SELECT id FROM classes WHERE class="NEWCLASS"), (SELECT
+    id FROM fields WHERE field="dstip"), 7);
 
 Now the string field "myuser" at field_order 11, which maps to the first string column "s0":
 
-		INSERT INTO fields_classes_map (class_id, field_id, field_order)
-		VALUES ((SELECT id FROM classes WHERE class="NEWCLASS"), (SELECT
-		id FROM fields WHERE field="myuser"), 11);
+    INSERT INTO fields_classes_map (class_id, field_id, field_order)
+    VALUES ((SELECT id FROM classes WHERE class="NEWCLASS"), (SELECT
+    id FROM fields WHERE field="myuser"), 11);
 
 5, 6, and 7 correspond to the first integer columns in the schema "i0," "i1," and "i2." In the pattern below, we're extracting the data and calling it i0-i2 so that it goes into the log database correctly. The above SQL maps the names of these fields in the context of this class to those columns in the raw database when performing searches.
 
 Example pattern:
 
-		<ruleset name="does_not_matter" id='does_not_matter_either'>
-										<pattern>test_prog</pattern>
-										<rules>
-														<rule provider="does_not_matter" class='21' id='21'>
-																		<patterns>
-																						<pattern>source_ip @IPv4:i0:@ sent @ESTRING:i1: @bytes to destination_ip @IPv4:i2:@ from user @ANYSTRING:s0:@</pattern>
-																		</patterns>
-																		<examples>
-																			<example>
-																				<test_message program="test_prog">source_ip 1.1.1.1 sent 50 bytes to destination_ip 2.2.2.2 from user joe</test_message>
-																				<!-- srcip -->
-																				<test_value name="i0">1.1.1.1</test_value>
-																				<!-- conn_bytes -->
-																				<test_value name="i1">50</test_value>
-																				<!-- dstip -->
-																				<test_value name="i2">2.2.2.2</test_value>
-																				<!-- myuser -->
-																				<test_value name="s0">joe</test_value>
-																			</example>
-																		</examples>
-														</rule>
-										</rules>
-						</ruleset>
+    <ruleset name="does_not_matter" id='does_not_matter_either'>
+                    <pattern>test_prog</pattern>
+                    <rules>
+                            <rule provider="does_not_matter" class='21' id='21'>
+                                    <patterns>
+                                            <pattern>source_ip @IPv4:i0:@ sent @ESTRING:i1: @bytes to destination_ip @IPv4:i2:@ from user @ANYSTRING:s0:@</pattern>
+                                    </patterns>
+                                    <examples>
+                                      <example>
+                                        <test_message program="test_prog">source_ip 1.1.1.1 sent 50 bytes to destination_ip 2.2.2.2 from user joe</test_message>
+                                        <!-- srcip -->
+                                        <test_value name="i0">1.1.1.1</test_value>
+                                        <!-- conn_bytes -->
+                                        <test_value name="i1">50</test_value>
+                                        <!-- dstip -->
+                                        <test_value name="i2">2.2.2.2</test_value>
+                                        <!-- myuser -->
+                                        <test_value name="s0">joe</test_value>
+                                      </example>
+                                    </examples>
+                            </rule>
+                    </rules>
+            </ruleset>
 Add this in the patterndb.xml between the
 
 **<patterndb>**
@@ -651,3 +651,384 @@ The currently shipped plugins are:
 | remote             |                                      | Returns only records which do not have a value in the configured local subnets                                                                                                                      | web: "transforms/whois/knonw_subnets"                                                           |
 | parse              | pattern_name                         | Given the name of a configured pattern, will use preconfigured regular expressions to extract fields from result messages. It can be used as a way of post-search parsing.                          | web: "transforms/parse/(pattern_name)"                                                          |
 | scanmd5            |                                      | Checks all configured URL sources for hits on any MD5's contained in a record. By default, it will check Shadowserver, but can also check VirusTotal if an API key is configured.                   | web: "transforms/scanmd5/virustotal_apikey"                                                     |
+
+
+### Subsearches
+Subsearches are a special kind of transform that is built-in to ELSA. They are used to take the results of a groupby (report) query and concatenate those results as an OR onto a second query. For example:
+
+    dstip:1.1.1.1 groupby:srcip | subsearch(dstip:2.2.2.2)
+This query will find all source IP's that talked to 1.1.1.1 and then find any of those IP's which also talked to 2.2.2.2. You can mix in other transforms as well:
+
+    dstip:1.1.1.1 groupby:srcip | subsearch(dstip:2.2.2.2) | whois | filter(cc,us)
+This will find IP's which talked to both 1.1.1.1, 2.2.2.2, and are not in the US.
+
+Subsearches can be chained together arbitrarily:
+
+    dstip:1.1.1.1 groupby:srcip | subsearch(dstip:2.2.2.2 groupby:srcip) | subsearch(class:windows groupby:eventid)
+This will find all unique Windows event ID's for hosts that talked to both 1.1.1.1 and 2.2.2.2.
+
+To make a field from the source groupby become a specific field in the subsearch, you can pass a second argument:
+
+    dstip:1.1.1.1 groupby:srcip | subsearch(dstip:2.2.2.2,srcip)
+This will mandate that the subsearch uses srcip:host for each host found in the first query.
+
+### OSSEC Integration
+ELSA can read logs from OSSEC, here's how: Edit /usr/local/syslog-ng/etc/syslog-ng.conf:
+
+    source s_ossec {
+      file("/OSSEC_BASE_DIR/ossec/logs/archives/archives.log" program_override('ossec-archive') follow_freq(1) flags(no-parse));
+    }
+    log {
+     source(s_ossec); destination(d_elsa);
+    };
+To enable archive output in OSSEC, add to ossec.conf file
+
+**<global>**
+section:
+   <logall>yes</logall>
+
+### Bro Integration
+For forwarding flat-file logs from Bro using syslog-ng, use the below configuration, which assumes that ELSA is the localhost (127.0.0.1). Put the below configuration /etc/elsa_syslog-ng.conf which is the file that ELSA will include in the actually run syslog-ng configuration at /usr/local/syslog-ng/etc/syslog-ng.conf:
+
+    source s_bro_conn { file("/usr/local/bro/logs/current/conn.log" flags(no-parse) program_override("bro_conn")); };
+    source s_bro_http { file("/usr/local/bro/logs/current/http.log" flags(no-parse) program_override("bro_http")); };
+    source s_bro_dns { file("/usr/local/bro/logs/current/dns.log" flags(no-parse) program_override("bro_dns")); };
+    source s_bro_notice { file("/usr/local/bro/logs/current/notice.log" flags(no-parse) program_override("bro_notice")); };
+    source s_bro_smtp { file("/usr/local/bro/logs/current/smtp.log" flags(no-parse) program_override("bro_smtp")); };
+    source s_bro_smtp_entities { file("/usr/local/bro/logs/current/smtp_entities.log" flags(no-parse) program_override("bro_smtp_entities")); };
+    source s_bro_ssl { file("/usr/local/bro/logs/current/ssl.log"
+    flags(no-parse) program_override("bro_ssl")); };
+    
+    filter f_bro_headers { message("^#") };
+    rewrite r_bro_host { set("10.12.1.57", value("HOST")); };
+    
+    log { 
+      source(s_bro_conn);
+      source(s_bro_http);
+      source(s_bro_dns);
+      source(s_bro_notice);
+      source(s_bro_smtp);
+      source(s_bro_smtp_entities);
+      source(s_bro_ssl);
+      rewrite(r_bro_host);
+      rewrite(r_cisco_program);
+      rewrite(r_snare);
+      rewrite(r_pipes);
+      parser(p_db);
+      rewrite(r_extracted_host);
+      log { filter(f_bro_headers); flags(final); };
+      #  destination(d_elsa); 
+      log { destination(d_elsa); };
+    };
+If ELSA is not localhost, define an ELSA destination:
+
+    destination d_elsa { tcp("remote.elsa.host.ip" port(514)); };
+    
+    log { source(s_bro_conn); destination(d_elsa); };
+    log { source(s_bro_http); destination(d_elsa); };
+    log { source(s_bro_dns); destination(d_elsa); };
+    log { source(s_bro_notice); destination(d_elsa); };
+    log { source(s_bro_smtp); destination(d_elsa); };
+    log { source(s_bro_smtp_entities); destination(d_elsa); };
+    log { source(s_bro_ssl); destination(d_elsa); };
+    Finally, enable the new configuration either by running:
+
+    /usr/local/elsa/contrib/install.sh node set_syslogng_conf &&
+    service syslog-ng restart
+or, you can just run the node update:
+
+    /usr/lcoal/elsa/contrib/install.sh node update
+
+### Calculating Disk Requirements
+The basic rule of thumb is that ELSA will require about 50% more disk than flat log files. This will provide archived and indexed logs. Archive logs require about 10% of flat file logs, log indexes require 40-50% more disk than the flat files, so together, there is a roughly 50% overall penalty.
+
+To specify how much disk to use, see the config file entry for log_size_limit, which is the total limit ELSA will use. Within that limit, the archive section's config value for "percentage" dictates what percentage of the overall log_size_limit will be used for archive, and the rest will be used for indexed logs. If you do not wish to archive, set the percentage to zero and all space will be for the index, or vice versa.
+
+### GeoIP Support
+In addition to whois lookups, ELSA has a transform for GeoIP provided by MaxMind.com. By default, ELSA will use the country database provided in the standard Perl module, but you can download the free city database from here. The transform works like any other transform, e.g.:
+
+    site:www.google.com | geoip
+This will attach the location fields to results. Results that have these fields can then be exported using the GoogleEarth export, which returns a .kml file suitable for opening in Google Earth or Google Maps.
+
+### Configuring IDS to Forward Logs
+### Snort
+There are two ways to configure Snort to send logs. Either configure barnyard or Snort itself to send logs to local syslog. Both configuration entries (in either snort.conf or barnyard.conf) will look like this:
+
+   output alert_syslog: LOG_LOCAL6 LOG_ALERT
+
+### Suricata
+To log to local syslog from Suricata, edit the "outputs" stanza to contain:
+
+    outputs:
+     - syslog:
+          enabled: yes
+          identity: "snort"
+          facility: local6
+### Forwarding Local Logs to ELSA
+You will then need to configure the local syslog on the box that is running Snort to forward logs to ELSA.
+
+### rsyslog/Syslogd
+If the box is running a simple syslogd, it would look like this to forward all logs to ELSA (which is usually a good idea):
+
+    *.* @ip.address.of.elsa
+
+### Syslog-NG
+If it's running syslog-ng, use this:
+
+    source src { unix-dgram("/dev/log"); };
+    filter f_local6 { facility(local6); };
+    destination d_elsa { udp("ip.address.of.elsa"); };
+    log { source(src); filter(f_local6); destination(d_elsa); };
+
+### Eventlog-to-Syslog
+Sending logs from Windows servers is best achieved with the free, open-source program Eventlog-to-Syslog. It's incredibly easy to install:
+
+1. Login as an administrator or use runas
+1. Copy evtsys.exe and evtsys.dll to Windows machine in the system directory (eg.C:\Windows\System32).
+1. Install with: evtsys.exe -i -h ip.of.elsa.node
+1. Profit
+
+The logs will be sent using the syslog protocol to your ELSA server where they will be parsed as the class "WINDOWS" and available for reporting, etc.
+
+### Dashboards
+### Creating
+To create a dashboard, click on the "ELSA" menu button in the upper-left-hand corner of the main web interface. A dialog box will open showing a grid of current dashboards you've created as well as a link for "Create/import." Click the link to open another dialog which will ask for params:
+
+* Description: What the title of the dashboard page will show.
+* Alias: The final part of the URL used for accessing, e.g. [http://elsa/dashboard/alias](http://elsa/dashboard/alias)
+* Auth required: The level of authorization, can be none, authentication, or a specific group.
+* Import: You can paste import configuration (as generated by a dashboard export) here to auto-create all of these parameters, plus all of the underlying charts.
+* Groups: This field shows up when you've selected "Specific Groups" as the auth. You can paste in a groupname here, or use the drop down later.
+
+Once created, a dashboard appears on the table of dashboards and the "Actions" button will allow you to view, edit, and delete the dashboard.
+
+### Authorization
+Dashboards present a way to provide access to charts which have underlying queries that some users would not normally have permissions to query on their own. It is essentially a way to delegate query access for the purposes of making charts and is especially helpful for making reports that are customer-facing. Queries are logged and authorized as if they were made by the creator of the chart. A log is noted in the web.log file to record that the query was run on the behalf of another user. As previously stated, access to the dashboard itself can be governed, so there is essentially a two-tiered access system: the first is access to the dashboard, the second is the access to the data.
+
+Currently, only a single group can be permitted access if using group-specific authorization. This restriction may be lifted in the future.
+
+### Adding Charts
+Charts can be added either from the main ELSA query interface using the "Results" button and "Add to dashboard" or you can do so from the "edit dashboard" interface if you've chosen the "edit" option from the "Actions" menu in the "Dashboards" dialog. When adding a chart from the main query interface, you must choose a dashboard and a chart, which can be "New Chart" to create one. The dashboard must exist beforehand, so you may need to create a dashboard first.
+
+### Adding Queries
+Queries are easiest to add using the above method in which a query you've just run in the standard ELSA query interface is added via the "Results" button. If the query has a "Report On" or "groupby" value, that value will be used to create the chart. Otherwise, the query will be plotted over time by count of occurrences.
+
+### Editing Charts
+Charts can be edited from the edit dashboard interface in two ways: the appearance and the queries. The appearance will dictate what kind of chart it is, the title, and other formatting variables. The queries dictate the underlying data series. When editing charts, changes appear live as you edit.
+
+### Advanced Chart Editing
+In some cases, you may need to edit the actual JSON used to construct a dashboard to get exactly the right look and feel. Here's an excerpt from the ELSA mailing list touching on how to do that:
+
+ the width (fixed) is located into /opt/elsa/web/lib/Web/GoogleDashboard.pm
+ I set
+ our $Default_width = 1850;
+ for fit 46" screen 1920pixel
+ 
+For the number of elements (charts?) I found something into /opt/elsa/web/lib/API/Charts.pm
+ There is:
+  # Sanity check
+  if ($args->{x} > 2){
+  die('Cannot have more than 3 charts on one line: ' . $args->{x});
+  }
+ 
+
+So 3 charts per line, if you need more, increase the number 2.
+ 
+
+For the height there isn't a unique value to modify as width but as Martin suggested to me some post ago, you can export dashboard, modify values, then create new dashboard with new values.
+ For example for a map I needed to set height:
+          "y" : "6",
+          "options" : {
+             "width" : 940,
+             "height": 500,
+ 
+
+In this case you can modify height (and width) for each chart.
+ 
+
+### Chart Types
+ELSA uses [Google Visualizations](https://developers.google.com/chart/) to draw charts. See their documentation for what chart types are available. Of particular note is the "table" type, which is hidden under the "More" menu of available char types. It's a great way to display long text in a readable format.
+
+### Viewing Dashboards
+Dashboards are accessed via <elsa>/dashboard/<alias>?<time unit>=<number of units>&start=<ISO start>&end=<ISO end> All parameters after the alias are optional, and the default is to show the past seven days by hour. To see, for instance, the last fifteen minutes by second, you'd use: <alias>?seconds=900 which would give you extremely granular data. You could also view any time period at any granularity by providing a more specific start and/or end, such as <alias>?seconds=900&start=two days ago or <alias>?seconds=900&start=2012-08-27 00:00:00 . You can add &refresh=<seconds> to a dashboard URL to have it refresh every n seconds, where n is at least five.
+
+### Performance Considerations
+Take care when creating charts that the queries used do not tax the system too much. This can happen when a query is not selective enough. That is, there is more "grouping" than "searching" occurring. For anything less than a billion records, this should not be much of an issue, but if your query returns more than a billion or so, you may notice that it can take seconds or minutes for the charts to load.
+
+### Troubleshooting
+
+### Log Files
+### /data/elsa/log/node.log
+This is the main ELSA log on each log node. It will contain any errors or information regarding the recording and indexing of logs. If no new logs are coming in, this is the first log file to check.
+
+### /var/log/apache2/error.log
+This log can be named differently or be in /var/log/httpd. It is the standard Apache log file which will be the first place to check if any "Query Failed" error messages appear on the web interface. Errors only show up here if they are major enough to break the underlying ELSA code. Typically, these kinds of errors are connectivity or permissions related.
+
+### /data/elsa/log/web.log
+This is the main ELSA log for the web interface. It has information on any ELSA-specific actions initiated from the web interface. If queries are not returning the results you expect, check this log.
+
+### /data/elsa/log/syslog-ng.log
+Syslog-NG's internal log file will give low-level debugging info like raw message rates. It should generally only be needed when you're not sure that a node is receiving logs.
+
+### /data/elsa/log/query.log
+This file contains the query log generated by the Sphinx searchd daemon. It should not normally be needed, but can be a good place to get a feel for what queries the system is running and how long they are taking.
+
+### /data/elsa/log/searchd.log
+This is the Sphinx searchd daemon log and will contain info on index rotation.
+
+### Common Troubleshooting Symptoms
+
+| Symptom                                                        | Resolution                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | 
+|----------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------| 
+| Chronic warnings in the web UI for "couldn't connect to MySQL" | This can be caused if a web frontend has issues and the MySQL server decides it no longer wishes to speak to the server because of too many dropped connections. To fix it, you need to log into the node referred to in the message and issue: mysqladmin flush-hosts which will cause the MySQL daemon to once again accept connections from the "flaky" frontend.                                                                                                                                                                                                                           | 
+| "Query Failed" red error message                               | This is a low-level error indicating that there is a connectivity or permissions problem between the web server and the MySQL/Sphinx daemons on the node. It will also show up in the node.log as "No nodes available." You can verify database connectivity by manually running: mysql -h<node IP> -uelsa -p syslog and mysql -h<node IP> -P9306. If both work, then the problem may be something more specific with either MySQL or Sphinx. To troubleshoot that, run tcpdump -i eth0 -n -s0 -X "port 3306 or port 9306" and watch the traffic to see what's occurring when you run a query. | 
+
+
+
+### Datasources
+ELSA can be configured to query external datasources with the same framework as native ELSA data. Datasources are defined by plugins. The only plugin currently available is for databases. Database datasources are added under the "datasource" configuration section, like this:
+
+    "datasources": {                 
+      "database": { 
+        "hr_database": { 
+          "alias": "hr",
+          "dsn": "dbi:Oracle:Oracle_HR_database", 
+          "username": "scott", 
+          "password": "tiger", 
+          "query_template": "SELECT %s FROM (SELECT person AS name, dept AS department, email_address AS email) derived WHERE %s %s ORDER BY %s LIMIT %d,%d", 
+          "fields": [ 
+            { "name": "name" }, 
+            { "name": "department" },
+            { "name": "email" }
+          ] 
+The configuration items for a database datasource are as follows:
+
+| Item           | Purpose                                                                                                                                                                                                                                                                                                     | 
+|----------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------| 
+| alias          | What the datasource will be referred to when querying                                                                                                                                                                                                                                                       | 
+| dsn            | Connection string for Perl                                                                                                                                                                                                                                                                                  | 
+| username       | User                                                                                                                                                                                                                                                                                                        | 
+| password       | Password                                                                                                                                                                                                                                                                                                    | 
+| query_template | sprintf formatted query with the placeholders listed below                                                                                                                                                                                                                                                  | 
+| fields         | A list of hashes containing name (required), type (optional, default is char), and alias which functions as both an alternative name for the field as well as the special aliases "count" to refer to the column to use for summation and "timestamp" which defines the column to use in time-based charts. | 
+
+Query_template parameters (all are required):
+
+1. The columns for SELECT
+1. The expression for WHERE
+1. The column for GROUP BY
+1. The column for ORDER BY
+1. OFFSET
+1. LIMIT
+
+### Livetail
+**Livetail is deprecated until further notice due to stability issues.** ELSA has the ability to allow each user to get a live feed of a given search delivered to a browser window. Livetail allows you to use full PCRE to search incoming logs without impacting logging performance. This is done by forking a separate process on each node that reads the text file being written by the main logging process, ensuring that no extra load is put on the main process and therefore avoiding log loss in high volume situations.
+
+### Starting a Livetail
+To start a livetail, simply choose the "Livetail" option from the "Index" button, which will open a new window. Your search will begin immediately and results will be displayed from all nodes as they are available. Your browser window will poll the server every five seconds for new results. The window will scroll with new results. If you keep your mouse pointer over the window, it will cease scrolling.
+
+### Ending a Livetail
+Livetails will automatically be cancelled when you close the browser window. If the browser crashes and the livetail continues, it will be replaced by any livetail you start again, or will timeout after an hour. An administrator can cancel all livetails by choosing "Cancel Livetails" from the "Admin" menu.
+
+Livetail results are temporary and cannot be saved. You can copy and paste data from the window, or run a normal ELSA search to save the data.
+
+### Saved Searches (Macros)
+Any completed search can be saved by clicking the "Results" button and choosing "Save Search." This will bring up a dialog box asking for a name to save the search as. The name must be alphanumeric plus underscore. You can view and edit all saved searches using the "Saved Searches" menu option in the "ELSA" menu at in the upper-left-hand part of the menu bar at the top of the ELSA page.
+
+### Macros
+Any saved search can be invoked inside of another query by using the dollar-sign-name convention. For example, if there is a saved search named "trojan" which was saved with a query like this: +sig_msg:trojan , then you can invoke that query within any other query like this: srcip:1.1.1.1 $trojan. The query will be interpolated and fully evaluate to srcip:1.1.1.1 +sig_msg:trojan.
+
+### Built-in Macros
+The system will auto-populate some network-based macros for convenience if the whois transform configuration has been entered. ELSA ships with default values of RFC1918 IP space:
+
+    "whois": {
+      "known_subnets": {
+        "10.0.0.0": {
+          "end": "10.255.255.255",
+          "org": "MyOrg"
+      },
+
+Edit the "known_subnets" stanza to add your local org-specific values. ELSA will use these values to create macros for srcip and dstip such that the macros $myorg, $src_myorg, and $dst_myorg will be available automatically and will resolve to srcip>10.0.0.0 srcip<10.255.255.255 dstip>10.0.0.0 dstip<10.255.255.255 for $myorg, and the src and dst versions for the $src_myorg and $dst_myorg, respectively.
+
+Having these macros available can greatly aid searching for IDS events, HTTP events, among many others. For instance, you can easily find HTTP POST's to your org by searching +method:POST +$dst_myorg.
+
+These built-in macros will be overridden by user-created macros of the same name.
+
+### Importing Logs
+Logs can be directly imported into ELSA using the named pipes /data/elsa/tmp/import and /data/elsa/tmp/realtime on the log nodes. You cannot currently import logs via the web interface, though this may change in the future. The import pipe will use the timestamp already included in the log message and will go into special import tables and indexes which will not be rotated with other logs. Imported logs are rotated when they reach a percentage specified in the elsa_node.conf for import_log_size_limit or 50% of log_size_limit if no import_log_size_limit is specified. The realtime pipe will funnel any logs received into the main logging channel next to logs received on the wire. The timestamp used will be the current time, just like logs on the wire. The realtime pipe can be used for receiving logs with an external program, like a web service, and piping them directly into ELSA.
+
+For example, to import the Apache web log into ELSA, you would issue this command on the log node:
+
+cat /var/log/apache2/access_log > /data/elsa/tmp/import
+
+### Host Checks
+It is often helpful to know if a host has not sent logs to ELSA within a given timeframe. This is possible if you configure the host_checks config in elsa_web.conf like this:
+
+      "host_checks": {
+        "127.0.0.1": 60,
+        "192.168.1.1": 900
+      },
+      "admin_email_address": "sysadmin_team@example.com",
+
+The above will configure ELSA to send an email to "sysadmin_team@example.com" if there are no logs within 60 seconds from 127.0.0.1 or 900 seconds (15 minutes) of 192.168.1.1.
+
+Host checks are run via the cron.pl script which runs every minute, so an interval of less than 60 seconds will be nonsensical. The interval is padded with 60 seconds to make sure that the log loading batch job is completed on each node, so specifying an interval of 60 seconds will really be 120 seconds, but 900 seconds would be 960 seconds.
+
+There is currently no threshold for number of alerts sent, so you will get an email each minute until the logs start again or the configuration is changed.
+
+### Pcap/Stream/Block Integration
+
+To integrate with a pcap server like OpenFPC or StreamDB, set these config params in elsa_web.conf:
+
+| streamdb_url  | StreamDB base URL                                          | 
+|---------------|------------------------------------------------------------| 
+| streamdb_urls | Hash of hashes with StreamDB nodes and networks they cover | 
+| pcap_url      | OpenFPC base URL                                           | 
+| block_url     | Base URL for your custom blocking app                      | 
+
+
+This example config:
+
+    {
+      #"streamdb_url": "http://streamdb",
+      "streamdb_urls": {
+        "192.168.1.1": { "start": "10.1.0.0", "end": "10.1.255.255" },
+        "192.168.1.2": { "start": "10.2.0.0", "end": "10.2.255.255" }
+      },
+      "pcap_url": "http://myopenfpc",
+      "block_url": "http://blackhole"
+    }
+will set both getStream, getPcap, and blockIp options available as plugins after clicking "Info" for a log entry.
+
+### Preferences
+You can set per-user preferences by navigating to the "Preferences" dialog under the "ELSA" menu in the upper-left-hand corner of the page. Preference changes will take effect at the next page load.
+
+| Type                                                             | Name             | Value to Enable  | Function                                                                                                                | 
+|------------------------------------------------------------------|------------------|------------------|-------------------------------------------------------------------------------------------------------------------------| 
+| default_settings                                                 | reuse_tab        | 0                | Overrides server setting for whether or not to reuse the current tab for each new query                                 | 
+| default_settings                                                 | grid_display     | 1                | Defaults results to grid view                                                                                           | 
+| default_settings                                                 | no_column_wrap   | 1                | Disables column wrapping in grid view                                                                                   | 
+| custom                                                           | openfpc_username | <user name>      | User name for sending to OpenFPC if pcap_url is set                                                                     | 
+| custom                                                           | openfpc_password |                  |                                                                                                                         | 
+| <password>                                                       |                  |                  |                                                                                                                         | 
+| OpenFPC password                                                 |                  |                  |                                                                                                                         | 
+| default_settings                                                 | pcap_offset      |                  |                                                                                                                         | 
+| <seconds>                                                        |                  |                  |                                                                                                                         | 
+| Number of seconds before/after to set get_pcap retrieval time to |                  |                  |                                                                                                                         | 
+| default_settings                                                 | use_utc          | 1                | Display all dates in UTC (GMT)                                                                                          | 
+| default_settings                                                 | orderby_dir      | DESC             | Default to reverse sort (descending)                                                                                    | 
+| default_settings                                                 | timeout          | <natural number> | Override the system default for query timeout                                                                           | 
+| default_settings                                                 | default_or       | 1                | Override the system default for making events match if any of the query terms match instead of if all query terms match | 
+| default_settings                                                 | limit            | 100              | Default limit to use for number of results to return                                                                    | 
+| default_settings                                                 | rows_per_page    | 15               | Default for rows per page of results when displayed                                                                     | 
+
+### Keyboard Shortcuts
+| Key | Action                               | 
+|-----|--------------------------------------| 
+| F8  | Closes all result tabs               | 
+| F9  | Closes all result tabs before active | 
+| F10 | Closes all tabs except active        | 
+
+### External Documentation
+Adding additional disk to an ELSA VM [http://opensecgeek.blogspot.com/2013/02/mysql-and-elsa-when-your-storage-runs.html](http://opensecgeek.blogspot.com/2013/02/mysql-and-elsa-when-your-storage-runs.html)
+FreeBSD timezone issues: [https://rt.cpan.org/Public/Bug/Display.html?id=55029#txn-740063](https://rt.cpan.org/Public/Bug/Display.html?id=55029#txn-740063)
