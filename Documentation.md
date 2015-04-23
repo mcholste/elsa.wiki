@@ -267,3 +267,68 @@ ELSA can be setup to forward (replicate) logs to an unlimited number of destinat
 | File Copy | cp               |
 | SSH       | scp              |
 | HTTP/S    | url              |
+
+### File Copy
+Configuration options:
+
+| Option | Meaning                                                                                                 | Required |
+|--------|---------------------------------------------------------------------------------------------------------|----------|
+| dir    | Directory to copy the file to. This can be a destination where backup agent reads from or an NFS mount. | Yes      |
+
+### SSH
+Configuration options:
+
+| Option   | Meaning                               | Required       |
+|----------|---------------------------------------|----------------|
+| user     | Username for SSH                      | Yes            |
+| password | Password for the user                 | If no key_path |
+| key_path | Path for RSA/DSA keypair files (.pub) | If no password |
+| host     | IP or DNS name of host to forward to  | Yes            |
+| dir      | Remote directory to copy to           | Yes            |
+
+### URL
+Configuration items:
+
+| Option      | Meaning                                                                                                                                                                                                      | Required |
+|-------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------|
+| url         | Full URL, (including https://), of where to send logs                                                                                                                                                        | Yes      |
+| verify_mode | Boolean indicating whether strict SSL certificate checking is to be enforced. Use zero for certificates that don't have a trusted certificate authority on the forwarder (default self-signed, for instance) | No       |
+| timeout     | Number of seconds to issue a timeout on. Defaults to zero (no timeout)                                                                                                                                       | No       |
+| ca_file     | SSL certificate authority file to use to verify the remote server's certificate                                                                                                                              | No       |
+| cert_file   | Client-side SSL certificate the server may require to verify the client's identity                                                                                                                           | No       |
+| key_file    | Key corresponding with cert_file                                                                                                                                                                             | No       |
+
+An example forwarding configuration may look like this:
+
+		"forwarding": {
+			"forward_only": "1",
+			"destinations": [
+				{ "method": "url", "url": "http://example.com/API/upload" },
+				{ "method": "url", "url": "https://secure.example.com/API/upload", "ca_file": "/etc/mycafile.pem" }
+			]
+		}
+
+### Low volume configuration tuning
+If your ELSA node isn't receiving many logs (less than a few hundred per minute), you may need to tune your setup so that permanent indexes aren't underutilized. There are at most num_indexes number of permanent indexes, and if there isn't a free one available, the oldest one will be overwritten. If this happens before the log_size_limit has been reached, then it means that you rolled logs before you wanted to. This means you need to tweak some settings in elsa_node.conf:
+
+* Increase num_indexes to something larger like 400
+* Increase allowed_temp_percent to 80
+This should give you .8 x 400 x 60 seconds of time before temp indexes get rolled into a perm index, and should give you more perm indexes before they get rolled. With 400 perm indexes, that should be more than 88 days of possible index time. If that's still not enough, move index_interval up from 60 seconds to something larger (this will extend the "lifetime" of a temp index).
+
+If you set num_indexes to be larger than 200, you should increase the open files limit for searchd (Sphinx). You can do this on Linux by editing /etc/security/limits.conf and adding:
+
+		root soft nofile 100000
+		root hard nofile 200000
+
+Then logout, login, and restart searchd.
+
+### Changing num_indexes
+If you change the num_indexes setting in /etc/elsa_node.conf, you will need to regenerate the /usr/local/etc/sphinx.conf file. To do so, either delete or move the existing sphinx.conf file and then run:
+
+		echo "" | perl /usr/local/elsa/node/elsa.pl -on
+		pkill searchd
+		/usr/local/sphinx/bin/searchd --config /usr/local/etc/sphinx.conf
+
+This will regenerate the config file using the new num_indexes value. There is one last step that needs to be taken, and that is to instantiate the actual Sphinx files by running indexer on these previously non-existent files. This step depends on what the new value of num_indexes is. In this example, we have changed num_indexes from 200 to 400, so we need to instantiate indexes 201 through 400. We do this thusly:
+
+               for COUNTER in `seq 201 400`; do /usr/local/sphinx/bin/indexer --config /usr/local/etc/sphinx.conf temp_$COUNTER perm_$COUNTER; done
