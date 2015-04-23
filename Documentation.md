@@ -20,96 +20,96 @@ ELSA accomplishes these goals by harnessing the highly-specialized strengths of 
 * [Installation](#Installation)
   *  [Updates](#Updates)
 * [Plugins](#Plugins)
-* File Locations
-  * Hosting all files locally
-    * Caveats for Local File Hosting
-* Web Server
-* Configuration
-  * elsa_web.conf:
-  * elsa_node.conf:
-  * Forwarding Logs
-    * File Copy
-    * SSH
-    * URL
-  * Low volume configuration tuning
-    * Changing num_indexes
-  * Making changes to syslog-ng.conf
-  * Firewall Settings
-  * API Keys
-* Permissions
-* Queries
-  * Syntax
-    * Boolean Operators
-    * Range Operators
-    * Transforms
-    * Directives
-    * Query examples
-  * Ordering
-  * Keywords
-  * Search data flow
-* Archive Queries
-* Web Services API
-  * Imports
-    * Importer Plugins
-* Alerts
-* Scheduled Queries
-* Command-line Interface and API
-* Performance Tuning
-  * Node
-    * Hardware
-    * Filesystem Considerations
-    * MySQL
-    * VMware Considerations
-  * Web
-* Monitoring
-* Adding Parsers
-* Transforms
-  * Syntax
-  * Current Plugins
-* Subsearches
-* OSSEC Integration
-* Bro Integration
-* Calculating Disk Requirements
-* GeoIP Support
-* Configuring IDS to Forward Logs
-  * Snort
-  * Suricata
-  * Forwarding Local Logs to ELSA
-    * rsyslog/Syslogd
-    * Syslog-NG
-* Eventlog-to-Syslog
-* Dashboards
-  * Creating
-  * Authorization
-  * Adding Charts
-  * Adding Queries
-  * Editing Charts
-    * Advanced Chart Editing
-  * Chart Types
-  * Viewing Dashboards
-* Performance Considerations
-* Troubleshooting
-	* Log Files
-		* /data/elsa/log/node.log
-		* /var/log/apache2/error.log
-		* /data/elsa/log/web.log
-		* /data/elsa/log/syslog-ng.log
-		* /data/elsa/log/query.log
-		* /data/elsa/log/searchd.log
-	* Common Troubleshooting Symptoms
-* Datasources
-* Livetail
-	* Starting a Livetail
-	* Ending a Livetail
-* Saved Searches (Macros)
-	* Macros
-	* Built-in Macros
-* Importing Logs
-* Host Checks
-* Pcap/Stream/Block Integration
-* Preferences
-* Keyboard Shortcuts
-* External Documentation
+* [File Locations](#FileLocations)
+  * [Hosting all files locally](#Hostingallfileslocally)
+ * [Caveats for Local File Hosting](#CaveatsforLocalFileHosting)
+* [Web Server](#WebServer)
+* [Configuration](#Configuration)
+  * [elsa_web.conf:](#elsawebconf)
+  * [elsa_node.conf:](#elsanodeconf)
+  * [Forwarding Logs](#ForwardingLogs)
+    * [File Copy](#FileCopy)
+    * [SSH](#SSH)
+    * [URL](#URL)
+  * [Low volume configuration tuning](#Lowvolumeconfigurationtuning)
+    * [Changing num_indexes](#Changingnumindexes)
+  * [Making changes to syslog-ng.conf](#Makingchangestosyslogngconf)
+  * [Firewall Settings](#FirewallSettings)
+  * [API Keys](#APIKeys)
+* [Permissions](#Permissions)
+* [Queries](#Queries)
+  * [Syntax](#Syntax)
+    * [Boolean Operators](#BooleanOperators)
+    * [Range Operators](#RangeOperators)
+    * [Transforms](#Transforms)
+    * [Directives](#Directives)
+    * [Query examples](#Queryexamples)
+  * [Ordering](#Ordering)
+  * [Keywords](#Keywords)
+  * [Search data flow](#Searchdataflow)
+* [Archive Queries](#ArchiveQueries)
+* [Web Services API](#WebServicesAPI)
+  * [Imports](#Imports)
+    * [Importer Plugins](#ImporterPlugins)
+* [Alerts](#Alerts)
+* [Scheduled Queries](#ScheduledQueries)
+* [Command-line Interface and API](#CommandlineInterfaceandAPI)
+* [Performance Tuning](#PerformanceTuning)
+  * [Node](#Node)
+    * [Hardware](#Hardware)
+    * [Filesystem Considerations](#FilesystemConsiderations)
+    * [MySQL](#MySQL)
+    * [VMware Considerations](#VMwareConsiderations)
+  * [Web](#Web)
+* [Monitoring](#Monitoring)
+* [Adding Parsers](#AddingParsers)
+* [Transforms](#Transforms)
+  * [Syntax](#Syntax)
+  * [Current Plugins](#CurrentPlugins)
+* [Subsearches](#Subsearches)
+* [OSSEC Integration](#OSSECIntegration)
+* [Bro Integration](#BroIntegration)
+* [Calculating Disk Requirements](#CalculatingDiskRequirements)
+* [GeoIP Support](#GeoIPSupport)
+* [Configuring IDS to Forward Logs](#ConfiguringIDStoForwardLogs)
+  * [Snort](#Snort)
+  * [Suricata](#Suricata)
+  * [Forwarding Local Logs to ELSA](#ForwardingLocalLogstoELSA)
+    * [rsyslog/Syslogd](#rsyslogSyslogd)
+    * [Syslog-NG](#SyslogNG)
+* [Eventlog-to-Syslog](#EventlogtoSyslog)
+* [Dashboards](#Dashboards)
+  * [Creating](#Creating)
+  * [Authorization](#Authorization)
+  * [Adding Charts](#AddingCharts)
+  * [Adding Queries](#AddingQueries)
+  * [Editing Charts](#EditingCharts)
+    * [Advanced Chart Editing](#AdvancedChartEditing)
+  * [Chart Types](#ChartTypes)
+  * [Viewing Dashboards](#ViewingDashboards)
+* [Performance Considerations](#PerformanceConsiderations)
+* [Troubleshooting](#Troubleshooting)
+	* [Log Files](#LogFiles)
+		* [/data/elsa/log/node.log](#dataelsalognodelog)
+		* [/var/log/apache2/error.log](#varlogapache2errorlog)
+		* [/data/elsa/log/web.log](#dataelsalogweblog)
+		* [/data/elsa/log/syslog-ng.log](#dataelsalogsyslognglog)
+		* [/data/elsa/log/query.log](#dataelsalogquerylog)
+		* [/data/elsa/log/searchd.log](#dataelsalogsearchdlog)
+	* [Common Troubleshooting Symptoms](#CommonTroubleshootingSymptoms)
+* [Datasources](#Datasources)
+* [Livetail](#Livetail)
+	* [Starting a Livetail](#StartingaLivetail)
+	* [Ending a Livetail](#EndingaLivetail)
+* [Saved Searches (Macros)](#SavedSearchesMacros)
+	* [Macros](#Macros)
+	* [Built-in Macros](#BuiltinMacros)
+* [Importing Logs](#ImportingLogs)
+* [Host Checks](#HostChecks)
+* [Pcap/Stream/Block Integration](#PcapStreamBlockIntegration)
+* [Preferences](#Preferences)
+* [Keyboard Shortcuts](#KeyboardShortcuts)
+* [External Documentation](#ExternalDocumentation)
 
 <a name="WhyELSA"/>
 ### Why ELSA?
