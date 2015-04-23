@@ -268,6 +268,7 @@ ELSA can be setup to forward (replicate) logs to an unlimited number of destinat
 | SSH       | scp              |
 | HTTP/S    | url              |
 
+<a name="FileCopy"/>
 ### File Copy
 Configuration options:
 
@@ -275,6 +276,7 @@ Configuration options:
 |--------|---------------------------------------------------------------------------------------------------------|----------|
 | dir    | Directory to copy the file to. This can be a destination where backup agent reads from or an NFS mount. | Yes      |
 
+<a name="SSH"/>
 ### SSH
 Configuration options:
 
@@ -286,6 +288,7 @@ Configuration options:
 | host     | IP or DNS name of host to forward to  | Yes            |
 | dir      | Remote directory to copy to           | Yes            |
 
+<a name="URL"/>
 ### URL
 Configuration items:
 
@@ -308,6 +311,7 @@ An example forwarding configuration may look like this:
       ]
     }
 
+<a name="Lowvolumeconfigurationtuning"/>
 ### Low volume configuration tuning
 If your ELSA node isn't receiving many logs (less than a few hundred per minute), you may need to tune your setup so that permanent indexes aren't underutilized. There are at most num_indexes number of permanent indexes, and if there isn't a free one available, the oldest one will be overwritten. If this happens before the log_size_limit has been reached, then it means that you rolled logs before you wanted to. This means you need to tweak some settings in elsa_node.conf:
 
@@ -322,6 +326,7 @@ If you set num_indexes to be larger than 200, you should increase the open files
 
 Then logout, login, and restart searchd.
 
+<a name="Changingnumindexes"/>
 ### Changing num_indexes
 If you change the num_indexes setting in /etc/elsa_node.conf, you will need to regenerate the /usr/local/etc/sphinx.conf file. To do so, either delete or move the existing sphinx.conf file and then run:
 
@@ -335,9 +340,11 @@ This will regenerate the config file using the new num_indexes value. There is o
 
 Now, restart searchd and the new indexes should be available.
 
+<a name="Makingchangestosyslogngconf"/>
 ### Making changes to syslog-ng.conf
 install.sh will use /usr/local/elsa/node/conf/syslog-ng.conf as a template, using /etc/elsa_syslog-ng.conf (if it exists) as a reference for any persistent changes, and write the combination to /usr/local/syslog-ng/etc/syslog-ng.conf which is what is actually run. So, put any local changes in /etc/elsa_syslog-ng.conf to make sure they survive an update. Keep in mind that the file is included before the log {} statements, so you can redefine sources and destinations there, or put in additional log {} statements.
 
+<a name="FirewallSettings"/>
 ### Firewall Settings
 
 | Source      | Destination    | Port                                |
@@ -349,6 +356,7 @@ install.sh will use /usr/local/elsa/node/conf/syslog-ng.conf as a template, usin
 | Web Node    | Log Node       | TCP 80/443                          |
 | Log Clients | Log Node       | TCP/UDP 514                         |
 
+<a name="APIKeys"/>
 ### API Keys
 The literal structure of an APIKey as it is transmitted is in the form of an HTTP Authorization header. The format is this: Authorization: ApiKey <username>:<current epoch timestamp>:<SHA512 hex digest of timestamp concatenated with configured API key>
 
@@ -357,13 +365,17 @@ As an example, if the API key were "abc," then the request would look like this 
 Authorization: ApiKey myuser:1364322947:05e84771a03cf3aaf88e947e915f73b4ef3685a382f8ca603b787168eb464a06eb178a908b868832af6ff913ca9b096880c4f4089bc4e0585fe6ac40e29f061d
 To revoke an API key, simply remove that username from the list of "apikeys" in elsa_web.conf or change the key for that username to reset it.
 
+<a name="Permissions"/>
 ### Permissions
 Log access is permitted by allowing certain groups either universal access (admins) or a whitelist of attributes. The attributes can be log hosts (the hosts that initially generate the logs), ranges of hosts (by IP), log classes, or log nodes (the nodes that store the logs). Groups can be either AD groups or local system groups, as per the configuration. Those in the admins group have the "Admin" drop-down menu next to the "ELSA" drop down menu in the web interface which has a "Manage Permissions" item which opens a new window for administrating group privileges.
 
+<a name="Queries"/>
 ### Queries
+<a name="Syntax"/>
 ### Syntax
 Query syntax is loosely based on Google search syntax. Terms are searched as whole keywords (no wildcards). Searches may contain boolean operations specifying that a term is required using the plus sign, negating using the minus sign, or no sign indicating that it is an “OR.” Parenthesis may be used to group terms. Numeric fields, including hosts, may have greater than or less than (and equal to) operators combined with the boolean operators.
 
+<a name="BooleanOperators"/>
 ### Boolean Operators
 
 | Operator   | Meaning                            |
@@ -372,6 +384,7 @@ Query syntax is loosely based on Google search syntax. Terms are searched as who
 | -keyword   | Query MUST NOT include the keyword |
 | OR keyword | Query MAY include the keyword      |
 
+<a name="RangeOperators"/>
 ### Range Operators
 Range operators can only be used to filter search results, not provide the results to be filtered. That is, you must include a keyword in addition to the range operator. You can provide a single range operator; they do not need to be in pairs.
 
@@ -390,6 +403,7 @@ Range operators can only be used to filter search results, not provide the resul
 | -attribute>=value | Attribute MUST NOT be greater than or equal to value |
 | -attribute<=value | Attribute MUST NOT be less than or equal to value    |
 
+<a name="Transforms"/>
 ### Transforms
 
 Queries can have transforms applied to them. Transforms are covered later in the documentation. The syntax for using transforms is represented below.
@@ -403,7 +417,8 @@ Queries can have transforms applied to them. Transforms are covered later in the
 
 <search clause> [ | <transform name>([param1,param2,paramN]) ] [ | <transform name>([param1,param2,paramN]) ]
 
-Directives
+<a name="Directives"/>
+### Directives
 Queries have a number of modifiers in the form of directives which instruct ELSA how to query.
 
 | Term        | Meaning                                                                                                                                                                                                       | Default Value                                                                   | Query can Batch                                                                | Example                   |
@@ -424,6 +439,7 @@ Queries have a number of modifiers in the form of directives which instruct ELSA
 | nobatch     | Run the query in the foreground, regardless of the estimated time it will take.                                                                                                                               | 0                                                                               | No, never                                                                      | nobatch:1                 |
 | livetail    | Deprecated                                                                                                                                                                                                    |                                                                                 |                                                                                |                           |
 
+<a name="Queryexamples"/>
 ### Query examples
 Queries can be very simple, like looking for any mention of an IP address:
 
@@ -444,9 +460,11 @@ and choose the ANY.host field from the “Report On” menu. Here's an example s
 
     site:example.com OR site.bad.com
 
+<a name="Ordering"/>
 ### Ordering
 You can change the column used to order your query as well as the direction using the orderby and orderby_dir keywords. For instance, to order a query by host in reverse order, use: orderby:host orderby_dir:desc. The default is orderby:timestamp orderby_dir:ASC.
 
+<a name="Keywords"/>
 ### Keywords
 Keywords are the words indexed and available for searching. Note that you cannot search for a partial keyword, it must be complete. Also note that keywords are comprised of not only alpha-numeric words, but also hyphens, dots, and at-signs. So, these are all complete keywords:
 
@@ -457,17 +475,21 @@ Keywords are the words indexed and available for searching. Note that you cannot
 
 Searches for 1.1 or example.com or ip.addr would all fail to find these terms. If you need to perform searches on partial keywords, you need to switch from an index query to an archive query by clicking the "Index" pull-down menu and choosing archive. Keep in mind that archive searches are slow, so narrowing down a time period will help significantly.
 
+<a name="Searchdataflow"/>
 ### Search data flow
 When the API issues the query, it is parsed and sent to Sphinx. It then receives the log ID's that match and the API queries MySQL for those ID's:
 
 Query → Parse → Authorize → Log → Sphinx → MySQL → Aggregation → Presentation
 
+<a name="ArchiveQueries"/>
 ### Archive Queries
 Queries for logs in the archive tables take much longer than indexed queries. For this reason, they are run in the background and the requester is notified via email when the query results are ready. The results are viewed through the link in the email or through the web interface menu for “Saved Results.” Archive queries are run exactly like normal queries except that the “Index” toggle button is changed to “Archive.” They may be performed on the same time range available in the indexed logs as a way of performing wildcard searches not restricted to a keyword. For example, if it was necessary to find a log matching a partial word, one could run an archive search with a narrow time selection. A user may only run a single archive query at a time to prevent system overload. In addition, there is a configuration variable specifying how many concurrent users may run an archive query (the default is four). Most systems can search about 10 million logs per minute per node from the archive. The overall flow looks like this:
 
 Archive Query → Parse → Authorize → Log → Batch message to user
 
 (then in background)  → MySQL → Store in web MySQL → Email
+
+<a name="WebServicesAPI"/>
 ### Web Services API
 Web services currently expose three URL's for use in external apps or between nodes:
 
@@ -488,7 +510,7 @@ Web services currently expose three URL's for use in external apps or between no
 
 /API/upload parameters:
 
-f* ilename: Name of the file being uploaded. Must have the header "Content-disposition" with "attachment; filename=" in the client request.
+* filename: Name of the file being uploaded. Must have the header "Content-disposition" with "attachment; filename=" in the client request.
 * start: Client declared start of the log data
 * end: Client declared end of the log data
 * md5: Client calculated MD5 of the entire file. This must match what the server calculates.
@@ -498,6 +520,7 @@ f* ilename: Name of the file being uploaded. Must have the header "Content-dispo
 Required headers in addition to Authorization:
 * Content-type: form-data
 
+<a name="Imports"/>
 ### Imports
 You can also use /API/upload to invoke imports which allows you to POST arbitrary, unparsed files and have them imported properly. To do so, you need to set the above parameters for /API/upload, plus:
 
@@ -506,26 +529,35 @@ You can also use /API/upload to invoke imports which allows you to POST arbitrar
 * format: Specific format to use for parsing this file (optional in some cases)
 * program: Optional syslog program name to assign, necessary for certain parsers.
 
+<a name="ImporterPlugins"/>
 ### Importer Plugins
 You can add custom importer plugins for parsing log messages. Plugins do any necessary data preparation as well as the actual loading or queueing of data. They declare what formats they parse (to allow for an exact match with a provided "format" POST parameter), as well as an optional heuristic method which will assign a score for that parser as to what priority it should be given when ELSA determines the best parser to use for an imported log which doesn't declare its format. See the plugins in elsa/web/lib/Importer/ for examples.
 
+<a name="Alerts"/>
 ### Alerts
 Any query that has been run may be turned into an alert by clicking the “Results...” menu button and choosing “alert.” This will execute the exact same search after every new batch of logs is loaded, and will notify the user via email of new hits in a manner similar to the archive search results.
 
+<a name="ScheduledQueries"/>
 ### Scheduled Queries
 Any query may be scheduled to run at a specified interval. This can be useful for creating daily or hourly reports. Creating the scheduled query is similar to creating the alert in that you choose the option from the “Results...” button after performing a search you wish to create a report from.
 
+<a name="CommandlineInterfaceandAPI"/>
 ### Command-line Interface and API
 ELSA ships with a command-line interface, elsa/web/cli.pl, which can be run when logged in on the web frontend from the shell. This can be helpful for testing or piping results to other programs. However, the Perl API provides a much more comprehensive method for accessing ELSA in a scripted fashion. You can use the included cli.pl as an example for using the API.
 
+<a name="PerformanceTuning"/>
 ### Performance Tuning
+<a name="Node"/>
 ### Node
+<a name="Hardware"/>
 ### Hardware
 For very high logging levels, there are many factors which can affect overall throughput and search response times. Hardware is a major factor, and disk speed is the biggest consideration. ELSA should only ever use a maximum of three CPU's at a time (during index consolidation) and usually uses only one. However, Sphinx is a threaded application, and will happily scale to as many CPU's are on the box for running queries in parallel. For this reason, four CPU's is recommended for production systems with a high load. RAM is also a factor, but less so. 2-4 GB should be enough. Searchd, the Sphinx daemon, will consume most of the RAM with its temporary indexes.
 
+<a name="FilesystemConsiderations"/>
 ### Filesystem Considerations
 Ext4 is currently the default filesystem on most recent Linux distributions. It is a happy medium between ReiserFS which is good for small files and XFS which excels at large files. ELSA deals mostly with large files, so it is recommended to create a dedicated partition for your $DATA_DIR and format it with XFS, but ext4 should not hinder performance much.
 
+<a name="MySQL"/>
 ### MySQL
 ELSA batch loads files using "LOAD DATA INFILE" and so it benefits from a few configuration file changes to enlarge the batch loading buffer:
 
@@ -534,12 +566,15 @@ ELSA batch loads files using "LOAD DATA INFILE" and so it benefits from a few co
 
 In addition, MySQL 5.5 in general offers significant performance increases over previous versions in many areas, though those optimizations will be more apparent on the database serving the web interface versus the log node databases.
 
+<a name="VMwareConsiderations"/>
 ### VMware Considerations
 If you are running ELSA as a VM, you should set the disk to the "high" setting to get the best performance.
 
+<a name="Web"/>
 ### Web
 The web server itself should not need any special performance tuning. Web clients, however, are highly encouraged to use either Firefox or Chrome for browsers because of the heavy use of Javascript on the page.
 
+<a name="Monitoring"/>
 ### Monitoring
 You can use the "Stats" page under the "Admin" menu on the web interface to see what ELSA's usage looks like. To diagnose problems, refer to the $DATA_DIR/elsa/log directory, especially the node.log and web.log files, respectively.
 
@@ -551,6 +586,7 @@ Look at the whole output of "netstat -s" for context if you see errors.
 
 It may also be a good idea to establish a log that you know should periodically occur. Then do a query on the web interface and report on a time value, such as hour or day, and look for any fluctuations in that value that could indicate log loss.
 
+<a name="AddingParsers"/>
 ### Adding Parsers
 In order to add parsers, you need to add patterns to the patterndb.xml file. If you need to create new log classes and fields, it's not too hard, but right now there is no web interface (that's planned in the future). You'll need to add classes to the "classes" table, fields to the "fields" table, then use the offsets listed under $Field_order in web/lib/Fields.pm to create the right entries in "fields_classes_map." Please note that the class name MUST be upper-case. Other than those few database entries, adding the pattern and restarting syslog-ng and apache is all you have to do. The new fields will show up in the web interface, etc. If you can, try to create patterns which re-use existing classes and fields, then just dropping them into the patterndb.xml file will instantly make them parse correctly-no DB work or restarts needed. I plan on making a blog post on how to do this soon, but let me know if you run into any troubles. Here's an example to get you started:
 
@@ -619,9 +655,11 @@ After the patterndb.xml file and the database are updated, you will need to rest
    service syslog-ng restart
 If you are already logged into ELSA, simply refreshing the page should make those new classes and fields available.
 
+<a name="Transforms"/>
 ### Transforms
 ELSA has a powerful feature called transforms which allow you to pass the results of a query to a backend plugin. The plugins that currently ship with ELSA include whois, dnsdb, and CIF (Collective Intelligence Framework). There are also utility transforms filter, grep, and sum.
 
+<a name="Syntax"/>
 ### Syntax
 Transforms are modeled after UNIX-style command pipes, like this:
 
@@ -631,6 +669,7 @@ This command finds all URL requests for site www.google.com, passes those result
 Plugins take the syntactical form of:
 
     query | plugin_1(arg1,arg2,argn) | plugin_n(arg1,arg2,argn)
+<a name="CurrentPlugins"/>
 ### Current Plugins
 The currently shipped plugins are:
 
@@ -653,6 +692,7 @@ The currently shipped plugins are:
 | scanmd5            |                                      | Checks all configured URL sources for hits on any MD5's contained in a record. By default, it will check Shadowserver, but can also check VirusTotal if an API key is configured.                   | web: "transforms/scanmd5/virustotal_apikey"                                                     |
 
 
+<a name="Subsearches"/>
 ### Subsearches
 Subsearches are a special kind of transform that is built-in to ELSA. They are used to take the results of a groupby (report) query and concatenate those results as an OR onto a second query. For example:
 
@@ -672,6 +712,7 @@ To make a field from the source groupby become a specific field in the subsearch
     dstip:1.1.1.1 groupby:srcip | subsearch(dstip:2.2.2.2,srcip)
 This will mandate that the subsearch uses srcip:host for each host found in the first query.
 
+<a name="OSSECIntegration"/>
 ### OSSEC Integration
 ELSA can read logs from OSSEC, here's how: Edit /usr/local/syslog-ng/etc/syslog-ng.conf:
 
@@ -687,6 +728,7 @@ To enable archive output in OSSEC, add to ossec.conf file
 section:
    <logall>yes</logall>
 
+<a name="BroIntegration"/>
 ### Bro Integration
 For forwarding flat-file logs from Bro using syslog-ng, use the below configuration, which assumes that ELSA is the localhost (127.0.0.1). Put the below configuration /etc/elsa_syslog-ng.conf which is the file that ELSA will include in the actually run syslog-ng configuration at /usr/local/syslog-ng/etc/syslog-ng.conf:
 
@@ -739,23 +781,29 @@ or, you can just run the node update:
 
     /usr/lcoal/elsa/contrib/install.sh node update
 
+<a name="CalculatingDiskRequirements"/>
 ### Calculating Disk Requirements
 The basic rule of thumb is that ELSA will require about 50% more disk than flat log files. This will provide archived and indexed logs. Archive logs require about 10% of flat file logs, log indexes require 40-50% more disk than the flat files, so together, there is a roughly 50% overall penalty.
 
 To specify how much disk to use, see the config file entry for log_size_limit, which is the total limit ELSA will use. Within that limit, the archive section's config value for "percentage" dictates what percentage of the overall log_size_limit will be used for archive, and the rest will be used for indexed logs. If you do not wish to archive, set the percentage to zero and all space will be for the index, or vice versa.
 
+<a name="GeoIPSupport"/>
 ### GeoIP Support
 In addition to whois lookups, ELSA has a transform for GeoIP provided by MaxMind.com. By default, ELSA will use the country database provided in the standard Perl module, but you can download the free city database from here. The transform works like any other transform, e.g.:
 
     site:www.google.com | geoip
 This will attach the location fields to results. Results that have these fields can then be exported using the GoogleEarth export, which returns a .kml file suitable for opening in Google Earth or Google Maps.
 
+<a name="ConfiguringIDStoForwardLogs"/>
 ### Configuring IDS to Forward Logs
+
+<a name="Snort"/>
 ### Snort
 There are two ways to configure Snort to send logs. Either configure barnyard or Snort itself to send logs to local syslog. Both configuration entries (in either snort.conf or barnyard.conf) will look like this:
 
    output alert_syslog: LOG_LOCAL6 LOG_ALERT
 
+<a name="Suricata"/>
 ### Suricata
 To log to local syslog from Suricata, edit the "outputs" stanza to contain:
 
@@ -764,14 +812,18 @@ To log to local syslog from Suricata, edit the "outputs" stanza to contain:
           enabled: yes
           identity: "snort"
           facility: local6
+
+<a name="ForwardingLocalLogstoELSA"/>
 ### Forwarding Local Logs to ELSA
 You will then need to configure the local syslog on the box that is running Snort to forward logs to ELSA.
 
+<a name="rsyslogSyslogd"/>
 ### rsyslog/Syslogd
 If the box is running a simple syslogd, it would look like this to forward all logs to ELSA (which is usually a good idea):
 
     *.* @ip.address.of.elsa
 
+<a name="SyslogNG"/>
 ### Syslog-NG
 If it's running syslog-ng, use this:
 
@@ -780,6 +832,7 @@ If it's running syslog-ng, use this:
     destination d_elsa { udp("ip.address.of.elsa"); };
     log { source(src); filter(f_local6); destination(d_elsa); };
 
+<a name="EventlogtoSyslog"/>
 ### Eventlog-to-Syslog
 Sending logs from Windows servers is best achieved with the free, open-source program Eventlog-to-Syslog. It's incredibly easy to install:
 
@@ -790,7 +843,10 @@ Sending logs from Windows servers is best achieved with the free, open-source pr
 
 The logs will be sent using the syslog protocol to your ELSA server where they will be parsed as the class "WINDOWS" and available for reporting, etc.
 
+<a name="Dashboards"/>
 ### Dashboards
+
+<a name="Creating"/>
 ### Creating
 To create a dashboard, click on the "ELSA" menu button in the upper-left-hand corner of the main web interface. A dialog box will open showing a grid of current dashboards you've created as well as a link for "Create/import." Click the link to open another dialog which will ask for params:
 
@@ -802,20 +858,25 @@ To create a dashboard, click on the "ELSA" menu button in the upper-left-hand co
 
 Once created, a dashboard appears on the table of dashboards and the "Actions" button will allow you to view, edit, and delete the dashboard.
 
+<a name="Authorization"/>
 ### Authorization
 Dashboards present a way to provide access to charts which have underlying queries that some users would not normally have permissions to query on their own. It is essentially a way to delegate query access for the purposes of making charts and is especially helpful for making reports that are customer-facing. Queries are logged and authorized as if they were made by the creator of the chart. A log is noted in the web.log file to record that the query was run on the behalf of another user. As previously stated, access to the dashboard itself can be governed, so there is essentially a two-tiered access system: the first is access to the dashboard, the second is the access to the data.
 
 Currently, only a single group can be permitted access if using group-specific authorization. This restriction may be lifted in the future.
 
+<a name="AddingCharts"/>
 ### Adding Charts
 Charts can be added either from the main ELSA query interface using the "Results" button and "Add to dashboard" or you can do so from the "edit dashboard" interface if you've chosen the "edit" option from the "Actions" menu in the "Dashboards" dialog. When adding a chart from the main query interface, you must choose a dashboard and a chart, which can be "New Chart" to create one. The dashboard must exist beforehand, so you may need to create a dashboard first.
 
+<a name="AddingQueries"/>
 ### Adding Queries
 Queries are easiest to add using the above method in which a query you've just run in the standard ELSA query interface is added via the "Results" button. If the query has a "Report On" or "groupby" value, that value will be used to create the chart. Otherwise, the query will be plotted over time by count of occurrences.
 
+<a name="EditingCharts"/>
 ### Editing Charts
 Charts can be edited from the edit dashboard interface in two ways: the appearance and the queries. The appearance will dictate what kind of chart it is, the title, and other formatting variables. The queries dictate the underlying data series. When editing charts, changes appear live as you edit.
 
+<a name="AdvancedChartEditing"/>
 ### Advanced Chart Editing
 In some cases, you may need to edit the actual JSON used to construct a dashboard to get exactly the right look and feel. Here's an excerpt from the ELSA mailing list touching on how to do that:
 
@@ -846,36 +907,48 @@ For the height there isn't a unique value to modify as width but as Martin sugge
 In this case you can modify height (and width) for each chart.
  
 
+<a name="ChartTypes"/>
 ### Chart Types
 ELSA uses [Google Visualizations](https://developers.google.com/chart/) to draw charts. See their documentation for what chart types are available. Of particular note is the "table" type, which is hidden under the "More" menu of available char types. It's a great way to display long text in a readable format.
 
+<a name="ViewingDashboards"/>
 ### Viewing Dashboards
 Dashboards are accessed via <elsa>/dashboard/<alias>?<time unit>=<number of units>&start=<ISO start>&end=<ISO end> All parameters after the alias are optional, and the default is to show the past seven days by hour. To see, for instance, the last fifteen minutes by second, you'd use: <alias>?seconds=900 which would give you extremely granular data. You could also view any time period at any granularity by providing a more specific start and/or end, such as <alias>?seconds=900&start=two days ago or <alias>?seconds=900&start=2012-08-27 00:00:00 . You can add &refresh=<seconds> to a dashboard URL to have it refresh every n seconds, where n is at least five.
 
+<a name="PerformanceConsiderations"/>
 ### Performance Considerations
 Take care when creating charts that the queries used do not tax the system too much. This can happen when a query is not selective enough. That is, there is more "grouping" than "searching" occurring. For anything less than a billion records, this should not be much of an issue, but if your query returns more than a billion or so, you may notice that it can take seconds or minutes for the charts to load.
 
+<a name="Troubleshooting"/>
 ### Troubleshooting
 
+<a name="LogFiles"/>
 ### Log Files
+<a name="dataelsalognodelog"/>
 ### /data/elsa/log/node.log
 This is the main ELSA log on each log node. It will contain any errors or information regarding the recording and indexing of logs. If no new logs are coming in, this is the first log file to check.
 
+<a name="varlogapache2errorlog"/>
 ### /var/log/apache2/error.log
 This log can be named differently or be in /var/log/httpd. It is the standard Apache log file which will be the first place to check if any "Query Failed" error messages appear on the web interface. Errors only show up here if they are major enough to break the underlying ELSA code. Typically, these kinds of errors are connectivity or permissions related.
 
+<a name="dataelsalogweblog"/>
 ### /data/elsa/log/web.log
 This is the main ELSA log for the web interface. It has information on any ELSA-specific actions initiated from the web interface. If queries are not returning the results you expect, check this log.
 
+<a name="dataelsalogsyslognglog"/>
 ### /data/elsa/log/syslog-ng.log
 Syslog-NG's internal log file will give low-level debugging info like raw message rates. It should generally only be needed when you're not sure that a node is receiving logs.
 
+<a name="dataelsalogquerylog"/>
 ### /data/elsa/log/query.log
 This file contains the query log generated by the Sphinx searchd daemon. It should not normally be needed, but can be a good place to get a feel for what queries the system is running and how long they are taking.
 
+<a name="dataelsalogsearchdlog"/>
 ### /data/elsa/log/searchd.log
 This is the Sphinx searchd daemon log and will contain info on index rotation.
 
+<a name="CommonTroubleshootingSymptoms"/>
 ### Common Troubleshooting Symptoms
 
 | Symptom                                                        | Resolution                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | 
@@ -885,6 +958,7 @@ This is the Sphinx searchd daemon log and will contain info on index rotation.
 
 
 
+<a name="Datasources"/>
 ### Datasources
 ELSA can be configured to query external datasources with the same framework as native ELSA data. Datasources are defined by plugins. The only plugin currently available is for databases. Database datasources are added under the "datasource" configuration section, like this:
 
@@ -921,23 +995,29 @@ Query_template parameters (all are required):
 1. OFFSET
 1. LIMIT
 
+<a name="Livetail"/>
 ### Livetail
 **Livetail is deprecated until further notice due to stability issues.** ELSA has the ability to allow each user to get a live feed of a given search delivered to a browser window. Livetail allows you to use full PCRE to search incoming logs without impacting logging performance. This is done by forking a separate process on each node that reads the text file being written by the main logging process, ensuring that no extra load is put on the main process and therefore avoiding log loss in high volume situations.
 
+<a name="StartingaLivetail"/>
 ### Starting a Livetail
 To start a livetail, simply choose the "Livetail" option from the "Index" button, which will open a new window. Your search will begin immediately and results will be displayed from all nodes as they are available. Your browser window will poll the server every five seconds for new results. The window will scroll with new results. If you keep your mouse pointer over the window, it will cease scrolling.
 
+<a name="EndingaLivetail"/>
 ### Ending a Livetail
 Livetails will automatically be cancelled when you close the browser window. If the browser crashes and the livetail continues, it will be replaced by any livetail you start again, or will timeout after an hour. An administrator can cancel all livetails by choosing "Cancel Livetails" from the "Admin" menu.
 
 Livetail results are temporary and cannot be saved. You can copy and paste data from the window, or run a normal ELSA search to save the data.
 
+<a name="SavedSearchesMacros"/>
 ### Saved Searches (Macros)
 Any completed search can be saved by clicking the "Results" button and choosing "Save Search." This will bring up a dialog box asking for a name to save the search as. The name must be alphanumeric plus underscore. You can view and edit all saved searches using the "Saved Searches" menu option in the "ELSA" menu at in the upper-left-hand part of the menu bar at the top of the ELSA page.
 
+<a name="Macros"/>
 ### Macros
 Any saved search can be invoked inside of another query by using the dollar-sign-name convention. For example, if there is a saved search named "trojan" which was saved with a query like this: +sig_msg:trojan , then you can invoke that query within any other query like this: srcip:1.1.1.1 $trojan. The query will be interpolated and fully evaluate to srcip:1.1.1.1 +sig_msg:trojan.
 
+<a name="BuiltinMacros"/>
 ### Built-in Macros
 The system will auto-populate some network-based macros for convenience if the whois transform configuration has been entered. ELSA ships with default values of RFC1918 IP space:
 
@@ -954,6 +1034,7 @@ Having these macros available can greatly aid searching for IDS events, HTTP eve
 
 These built-in macros will be overridden by user-created macros of the same name.
 
+<a name="ImportingLogs"/>
 ### Importing Logs
 Logs can be directly imported into ELSA using the named pipes /data/elsa/tmp/import and /data/elsa/tmp/realtime on the log nodes. You cannot currently import logs via the web interface, though this may change in the future. The import pipe will use the timestamp already included in the log message and will go into special import tables and indexes which will not be rotated with other logs. Imported logs are rotated when they reach a percentage specified in the elsa_node.conf for import_log_size_limit or 50% of log_size_limit if no import_log_size_limit is specified. The realtime pipe will funnel any logs received into the main logging channel next to logs received on the wire. The timestamp used will be the current time, just like logs on the wire. The realtime pipe can be used for receiving logs with an external program, like a web service, and piping them directly into ELSA.
 
@@ -961,6 +1042,7 @@ For example, to import the Apache web log into ELSA, you would issue this comman
 
 cat /var/log/apache2/access_log > /data/elsa/tmp/import
 
+<a name="HostChecks"/>
 ### Host Checks
 It is often helpful to know if a host has not sent logs to ELSA within a given timeframe. This is possible if you configure the host_checks config in elsa_web.conf like this:
 
@@ -976,6 +1058,7 @@ Host checks are run via the cron.pl script which runs every minute, so an interv
 
 There is currently no threshold for number of alerts sent, so you will get an email each minute until the logs start again or the configuration is changed.
 
+<a name="PcapStreamBlockIntegration"/>
 ### Pcap/Stream/Block Integration
 
 To integrate with a pcap server like OpenFPC or StreamDB, set these config params in elsa_web.conf:
@@ -1000,6 +1083,7 @@ This example config:
     }
 will set both getStream, getPcap, and blockIp options available as plugins after clicking "Info" for a log entry.
 
+<a name="Preferences"/>
 ### Preferences
 You can set per-user preferences by navigating to the "Preferences" dialog under the "ELSA" menu in the upper-left-hand corner of the page. Preference changes will take effect at the next page load.
 
@@ -1022,6 +1106,7 @@ You can set per-user preferences by navigating to the "Preferences" dialog under
 | default_settings                                                 | limit            | 100              | Default limit to use for number of results to return                                                                    | 
 | default_settings                                                 | rows_per_page    | 15               | Default for rows per page of results when displayed                                                                     | 
 
+<a name="KeyboardShortcuts"/>
 ### Keyboard Shortcuts
 | Key | Action                               | 
 |-----|--------------------------------------| 
@@ -1029,6 +1114,7 @@ You can set per-user preferences by navigating to the "Preferences" dialog under
 | F9  | Closes all result tabs before active | 
 | F10 | Closes all tabs except active        | 
 
+<a name="ExternalDocumentation"/>
 ### External Documentation
 Adding additional disk to an ELSA VM [http://opensecgeek.blogspot.com/2013/02/mysql-and-elsa-when-your-storage-runs.html](http://opensecgeek.blogspot.com/2013/02/mysql-and-elsa-when-your-storage-runs.html)
 FreeBSD timezone issues: [https://rt.cpan.org/Public/Bug/Display.html?id=55029#txn-740063](https://rt.cpan.org/Public/Bug/Display.html?id=55029#txn-740063)
