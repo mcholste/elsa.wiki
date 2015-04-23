@@ -1127,5 +1127,5 @@ You can set per-user preferences by navigating to the "Preferences" dialog under
 
 <a name="ExternalDocumentation"/>
 ### External Documentation
-Adding additional disk to an ELSA VM [http://opensecgeek.blogspot.com/2013/02/mysql-and-elsa-when-your-storage-runs.html](http://opensecgeek.blogspot.com/2013/02/mysql-and-elsa-when-your-storage-runs.html)
-FreeBSD timezone issues: [https://rt.cpan.org/Public/Bug/Display.html?id=55029#txn-740063](https://rt.cpan.org/Public/Bug/Display.html?id=55029#txn-740063)
+* Adding additional disk to an ELSA VM [http://opensecgeek.blogspot.com/2013/02/mysql-and-elsa-when-your-storage-runs.html](http://opensecgeek.blogspot.com/2013/02/mysql-and-elsa-when-your-storage-runs.html)
+* FreeBSD timezone issues: [https://rt.cpan.org/Public/Bug/Display.html?id=55029#txn-740063](https://rt.cpan.org/Public/Bug/Display.html?id=55029#txn-740063)
