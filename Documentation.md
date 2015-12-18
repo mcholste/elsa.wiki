@@ -251,13 +251,14 @@ Peers: Configuration for how this ELSA node will talk to other ELSA nodes. Note 
 <a name="elsanodeconf"/>
 ### elsa_node.conf:
 * Database: Edit the connection settings for the local database, if non-default.
-* Log_size_limit: Total size in bytes allowed for all logs and indexes.
-* Sphinx/perm_index_size: This setting must be tweaked so that perm_index_size number of logs come into the system before (num_indexes * sphinx/index_interval) seconds pass.
-* Archive/percentage: Percentage of log_size_limit reserved for archive.
-* Archive/days: Max number of days to retain logs for in the archive
-* Sphinx/days: Max number of days to retain logs for in the indexes
-* forwarding/forward_only: This node will only forward logs and not index them.
-* forwarding/destinations: An array of hashes of forwarders, as detailed in the Forwarding section.
+* num_indexes: Tuning for number of indexes the system will handle.  There are temporary indexes which are (by default) 60 second batch-loaded indexes which get consolidated when the total number of logs in temporary indexes is over the setting for "perm_index_size."  By default, ELSA will consolidate its temporary indexes when it hits 10 million or temporary indexes are more than 40% of 200 (80).  If 200 permanent indexes are used before it hits the log size capacity, then it will prematurely overwrite permanent indexes.  Therefore, if you do not collect 10 million logs in less than 200 minutes, you will lose logs because they are overwritten prematurely.  So, if your logging rate is less than 833.3 logs per second, you will want to increase the number of indexes (see [Changing num_indexes](#Changingnumindexes)).
+* Log_size_limit: Total size in bytes or percentage allowed for all logs (raw syslog) and Sphinx indexes, combined (e.g. "log_size_limit" : "90%", or #"log_size_limit" : 1000000000000,). If you specify a percentage, it will pertain to the partition in which the directory (default /data/elsa) resides. 
+* perm_index_size: The number of log lines allowed in each Sphinx permanent index before consolidation occurs. This setting must be tweaked so that perm_index_size number of logs come into the system before (num_indexes * sphinx/index_interval) seconds pass. It is generally preferable to change this before changing num_indexes, as regenerating sphinx.conf will not be necessary and there are no disadvantages.
+* Archive->percentage: Percentage of log_size_limit reserved for archive.
+* Archive->days: Max number of days to retain logs for in the archive.
+* Sphinx->days: Max number of days to retain logs for in the indexes.
+* forwarding->forward_only: This node will only forward logs and not index them.
+* forwarding->destinations: An array of hashes of forwarders, as detailed in the Forwarding section.
 
 <a name="ForwardingLogs"/>
 ### Forwarding Logs
