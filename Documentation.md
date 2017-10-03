@@ -14,7 +14,7 @@ ELSA accomplishes these goals by harnessing the highly-specialized strengths of 
 
 ### Table of Contents
 * [Introduction](#introduction)
-* [Table of Contents] (#TableofContents)
+* [Table of Contents](#TableofContents)
 * [Why ELSA?](#WhyELSA)
 * [Capabilities](#Capabilities)
 * [Installation](#Installation)
